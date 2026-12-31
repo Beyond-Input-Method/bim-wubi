@@ -16,22 +16,23 @@ schema:
 
 switches:
   - name: ascii_mode
-    reset: 1
-    states: [中文输入, 英文输入]
-    abbrev: [中, 英]
-  - name: zh_trad
-    reset: 0 # 初始状态为 0: 简 -> 简 1: 简 -> 繁
-    states: [简体, 繁体]
-    abbrev: [简, 繁]
-  - name: full_shape
-    states: [半角, 全角]
-    abbrev: [半, 全]
-  - name: extended_charset
-    states: [常用字集, 扩展字集]
-    abbrev: [常, 扩]
+    states: [ 中文输入, 英文输入 ]
+    abbrev: [ 中, 英 ]
   - name: ascii_punct
-    states: [中文标点, 英文标点]
-    abbrev: [。, .]
+    states: [ 中文标点, 英文标点 ]
+    abbrev: [ 。, . ]
+  - name: traditionalization
+    states: [ 简体, 繁体 ]
+    abbrev: [ 简, 繁 ]
+  - name: emoji
+    states: [ 关闭表情, 开启表情 ]
+    abbrev: [ 💀, 😄 ]
+  - name: full_shape
+    states: [ 半角, 全角 ]
+    abbrev: [ 半, 全 ]
+  - name: extended_charset
+    states: [ 常用字集, 扩展字集 ]
+    abbrev: [ 常, 扩 ]
 
 engine:
   processors:
@@ -57,7 +58,8 @@ engine:
     - lua_translator@*wubi86_jidian_date_translator # 日期、时间、星期
     - history_translator@repeat_last_input # 重复上一次输入，对应下面的 repeat_last_input
   filters:
-    - simplifier@tradition
+    - simplifier@emoji
+    - simplifier@traditionalize
     - tx_filter #综合过滤
     - stroke_filter #笔画过滤
 #    - lua_filter@*wubi86_jidian_single_char_first_filter # 单字优先
@@ -119,15 +121,6 @@ grammar:
 # 2. 如果配置了台湾繁体，就会将上一步生成的繁体进一步处理
 # 3. 根据这个文件：https://github.com/BYVoid/OpenCC/blob/master/data/dictionary/TWVariants.txt 把台湾与正常繁体不同的地方转成台湾版本的字，比如 “床”
 
-tradition:
-  #  opencc_config: s2t.json  # 简 -> 繁
-  opencc_config: s2hk.json # 繁 -> 香港
-  #  opencc_config: t2s.json   # 繁 -> 简
-  #  opencc_config: t2tw.json  # 繁 -> 台湾
-  #  opencc_config: t2hk.json  # 繁 -> 香港
-  #  opencc_config: s2tw.json  # 簡 -> 臺灣標準
-  #  opencc_config: s2twp.json  # 簡 -> 臺灣片語
-  option_name: zh_trad
 
 reverse_lookup:
   dictionary: pinyin_simp # 反查使用的拼音词库
@@ -159,3 +152,15 @@ repeat_last_input:
   input: z
   size: 1
   initial_quality: 1
+
+# Emoji
+emoji:
+  option_name: emoji
+  opencc_config: emoji.json
+  inherit_comment: false
+
+# 简繁切换
+traditionalize:
+  option_name: traditionalization
+  opencc_config: s2t.json
+  tips: none
