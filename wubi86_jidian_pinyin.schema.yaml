@@ -13,15 +13,24 @@ schema:
     - pinyin_simp
 
 switches:
+  - name: ascii_mode
+    states: [ 中文输入, 英文输入 ]
+    abbrev: [ 中, 英 ]
+  - name: ascii_punct
+    states: [ 中文标点, 英文标点 ]
+    abbrev: [ 。, . ]
+  - name: traditionalization
+    states: [ 简体, 繁体 ]
+    abbrev: [ 简, 繁 ]
+  - name: emoji
+    states: [ 关闭表情, 开启表情 ]
+    abbrev: [ 💀, 😄 ]
   - name: full_shape
     states: [ 半角, 全角 ]
     abbrev: [ 半, 全 ]
   - name: extended_charset
     states: [ 常用字集, 扩展字集 ]
     abbrev: [ 常, 扩 ]
-  - name: ascii_punct
-    states: [ 中文标点, 英文标点 ]
-    abbrev: [ 。, . ]
 
 engine:
   processors:
@@ -45,6 +54,8 @@ engine:
     - reverse_lookup_translator
     - table_translator
   filters:
+    - simplifier@emoji
+    - simplifier@traditionalize
     - uniquifier # 去重
     - tx_filter #综合过滤
     - stroke_filter #笔画过滤
@@ -102,3 +113,15 @@ key_binder:
 
 recognizer:
   import_preset: default
+
+# Emoji
+emoji:
+  option_name: emoji
+  opencc_config: emoji.json
+  inherit_comment: false
+
+# 简繁切换
+traditionalize:
+  option_name: traditionalization
+  opencc_config: s2t.json
+  tips: none

@@ -28,6 +28,12 @@ patch:
     abbreviate_options: true
     caption: "【 输入法设置 】"
     option_list_separator: "｜"
+    save_options:
+      - ascii_punct
+      - traditionalization
+      - emoji
+      - full_shape
+      - extended_charset
 
   #-----------------------------------------------
   # 中英文切换自定义
